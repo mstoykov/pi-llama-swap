@@ -14,6 +14,8 @@ export interface LlamaSwapConfig {
 	apiKey?: string;
 	/** Per-model context window overrides (model id -> tokens). */
 	contextOverrides?: Record<string, number>;
+	/** Default max output tokens for models that do not report an output length. */
+	maxTokens?: number;
 }
 
 /** OpenAI-compatible model entry from GET /v1/models. */

@@ -25,16 +25,18 @@ let hasRegisteredProvider = false;
  * @param entries - Models from GET /v1/models.
  * @param contextByModel - Resolved context window per model id.
  * @param maxTokensByModel - Resolved max output tokens per model id.
+ * @param defaultMaxTokens - Configured default for models that do not report an output length.
  * @returns Pi-compatible model configs.
  */
 export function mapOpenAIModelsToPi(
 	entries: OpenAIModelEntry[],
 	contextByModel: Map<string, number>,
 	maxTokensByModel: Map<string, number>,
+	defaultMaxTokens?: number,
 ): ProviderModelConfig[] {
 	return entries.map((model) => {
 		const contextWindow = resolveContextWindow(model.id, contextByModel);
-		const maxTokens = resolveMaxTokens(model.id, maxTokensByModel, contextWindow);
+		const maxTokens = resolveMaxTokens(model.id, maxTokensByModel, contextWindow, defaultMaxTokens);
 		const name = typeof model.name === "string" && model.name.length > 0 ? model.name : model.id;
 
 		return {
@@ -97,7 +99,7 @@ export async function refreshProvider(
 	try {
 		const entries = await fetchModels(baseUrl, config.apiKey);
 		const { contextByModel, maxTokensByModel } = await buildModelLimits(entries, config, config.contextOverrides);
-		const models = mapOpenAIModelsToPi(entries, contextByModel, maxTokensByModel);
+		const models = mapOpenAIModelsToPi(entries, contextByModel, maxTokensByModel, config.maxTokens);
 
 		if (hasRegisteredProvider) {
 			pi.unregisterProvider(PROVIDER_ID);

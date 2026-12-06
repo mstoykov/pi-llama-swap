@@ -8,8 +8,6 @@ import { buildServerOrigin } from "./url.js";
 /** Default context when llama-swap APIs do not report one (256K). */
 export const DEFAULT_CONTEXT_WINDOW = 262_144;
 
-const DEFAULT_MAX_TOKENS = 8192;
-
 /** Running process entry from GET /running. */
 interface RunningProcess {
 	model: string;
@@ -284,15 +282,20 @@ export function resolveContextWindow(modelId: string, contextByModel: Map<string
  * @param modelId - Model identifier.
  * @param maxTokensByModel - Resolved max-token map.
  * @param contextWindow - Model context window.
- * @returns Max output tokens.
+ * @param defaultMaxTokens - Configured default for models that do not report an output length.
+ * @returns Max output tokens (reported value, else configured default, else full context window).
  */
 export function resolveMaxTokens(
 	modelId: string,
 	maxTokensByModel: Map<string, number>,
 	contextWindow: number,
+	defaultMaxTokens?: number,
 ): number {
 	if (maxTokensByModel.has(modelId)) {
 		return maxTokensByModel.get(modelId)!;
 	}
-	return Math.min(DEFAULT_MAX_TOKENS, Math.floor(contextWindow / 4));
+	if (typeof defaultMaxTokens === "number" && defaultMaxTokens > 0) {
+		return defaultMaxTokens;
+	}
+	return contextWindow;
 }

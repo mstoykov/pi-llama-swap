@@ -123,6 +123,26 @@ export function parsePortArg(arg: string): number {
 }
 
 /**
+ * Parses a max-tokens value (e.g. from `LLAMA_SWAP_MAX_TOKENS`) into a token count.
+ * @param arg - Token count string.
+ * @returns Valid max token count.
+ * @throws {Error} When the argument is missing or not a positive integer.
+ */
+export function parseMaxTokensArg(arg: string): number {
+	const trimmed = arg.trim();
+	if (!trimmed) {
+		throw new Error("Max tokens is required. Example: LLAMA_SWAP_MAX_TOKENS=32768");
+	}
+
+	const tokens = Number(trimmed);
+	if (!Number.isInteger(tokens) || tokens < 1) {
+		throw new Error(`Invalid max tokens: ${trimmed}. Use a positive integer.`);
+	}
+
+	return tokens;
+}
+
+/**
  * Merges a partial config update into an existing config.
  * @param current - Current settings.
  * @param partial - Fields to update.
@@ -135,5 +155,6 @@ export function mergeConfig(current: LlamaSwapConfig, partial: Partial<LlamaSwap
 		basePath: partial.basePath ?? current.basePath,
 		apiKey: partial.apiKey !== undefined ? partial.apiKey : current.apiKey,
 		contextOverrides: partial.contextOverrides ?? current.contextOverrides,
+		maxTokens: partial.maxTokens ?? current.maxTokens,
 	};
 }

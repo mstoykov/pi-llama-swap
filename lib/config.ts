@@ -6,7 +6,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { defaultConfig, mergeConfig, parsePortArg, parseUrlArg } from "./url.js";
+import { defaultConfig, mergeConfig, parseMaxTokensArg, parsePortArg, parseUrlArg } from "./url.js";
 import type { LlamaSwapConfig } from "./types.js";
 
 const CONFIG_FILENAME = "pi-llama-swap.json";
@@ -79,6 +79,9 @@ function normalizeRaw(raw: Partial<LlamaSwapConfig>): Partial<LlamaSwapConfig> {
 			out.contextOverrides = overrides;
 		}
 	}
+	if (typeof raw.maxTokens === "number" && Number.isInteger(raw.maxTokens) && raw.maxTokens > 0) {
+		out.maxTokens = raw.maxTokens;
+	}
 	return out;
 }
 
@@ -108,6 +111,11 @@ export function applyEnvOverrides(config: LlamaSwapConfig): LlamaSwapConfig {
 	const keyEnv = process.env.LLAMA_SWAP_API_KEY?.trim();
 	if (keyEnv) {
 		result = mergeConfig(result, { apiKey: keyEnv });
+	}
+
+	const maxTokensEnv = process.env.LLAMA_SWAP_MAX_TOKENS?.trim();
+	if (maxTokensEnv) {
+		result = mergeConfig(result, { maxTokens: parseMaxTokensArg(maxTokensEnv) });
 	}
 
 	return result;

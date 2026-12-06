@@ -64,7 +64,8 @@ Create `~/.pi/agent/pi-llama-swap.json` to override defaults:
   "apiKey": "optional-key",
   "contextOverrides": {
     "my-model": 32768
-  }
+  },
+  "maxTokens": 32768
 }
 ```
 
@@ -75,12 +76,21 @@ Create `~/.pi/agent/pi-llama-swap.json` to override defaults:
 | `basePath` | API path prefix (default `/v1`; normalized to end with `/v1`) |
 | `apiKey` | Bearer token when llama-swap uses `apiKeys` |
 | `contextOverrides` | Per-model context overrides (model id → tokens). Use `/llama-swap-set-context-length` instead of editing manually. |
+| `maxTokens` | Default max output tokens for models that do not report an output length (positive integer). Omit to lift the cap — the model's context window is used instead. |
 
 Load order: **defaults → `~/.pi/agent/pi-llama-swap.json` → environment variables**.
 
 ### Context window (per model)
 
 Context size is auto-detected from llama-swap's `/v1/models` and `/running` endpoints at startup, with a default of **256K** when nothing reports a value. User overrides set via `/llama-swap-set-context-length` take precedence over all auto-detected values.
+
+### Max output tokens
+
+Max output tokens are resolved per model with this precedence:
+
+1. Output length reported by llama-swap for the model (`output_length` / `max_tokens` on the model entry)
+2. `maxTokens` from the config file or `LLAMA_SWAP_MAX_TOKENS`
+3. The model's context window (no artificial cap)
 
 ```bash
 # Restrict permissions when storing API keys
@@ -96,6 +106,7 @@ Optional runtime overrides (highest precedence):
 | `LLAMA_SWAP_URL` | Origin URL (scheme + host, optional port/path) |
 | `LLAMA_SWAP_PORT` | Port override |
 | `LLAMA_SWAP_API_KEY` | API key override |
+| `LLAMA_SWAP_MAX_TOKENS` | Default max output tokens for models that do not report an output length (positive integer) |
 
 ## Auth
 
